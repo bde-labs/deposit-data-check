@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t . -v
+python3 -B -m deposit_data_check samples/valid.json > /dev/null
+python3 -B -m deposit_data_check --json --signing-roots samples/valid.json > /dev/null
+status=0
+python3 -B -m deposit_data_check samples/fail.json > /dev/null || status=$?
+[ "$status" -eq 1 ]
+status=0
+python3 -B -m deposit_data_check samples/invalid.json > /dev/null 2>&1 || status=$?
+[ "$status" -eq 2 ]
